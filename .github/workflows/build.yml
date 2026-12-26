@@ -16,18 +16,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Estrai lo zip e compila
+      - name: Estrai lo zip piu recente e compila
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          ZIP=$(ls *.zip | head -1)
+          ZIP=$(ls *.zip | sort -V | tail -1)
           echo "Uso $ZIP"
           mkdir src && unzip -q "$ZIP" -d src
           D=$(dirname "$(find src -name settings.gradle.kts | head -1)")
           cd "$D"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle :app:assembleDebug --no-daemon
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/"
+          bash ci-build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ChemLabSim-APK
